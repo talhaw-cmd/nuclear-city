@@ -1,0 +1,8 @@
+Put a .glb, .gltf or .obj file in this folder and list it in models.json:
+
+[
+  {"file": "forklift.glb", "position": [20, 0, 35], "rotation_y": 90, "scale": 1.0}
+]
+
+position is [x, height, z] in metres. 0,0 is the centre of the city.
+Imported models have no collision in Milestone 1.

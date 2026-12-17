@@ -1,0 +1,13 @@
+{
+ "graphics": "Medium",
+ "sensitivity": 1.0,
+ "controls": {
+  "forward":"w","back":"s","left":"a","right":"d","sprint":"shift",
+  "interact":"e","map":"m","camera":"v","missions":"tab","save":"f5"
+ },
+ "presets": {
+  "Low":    {"view_distance":330, "trees":0.35, "steam":0,  "shadows":false},
+  "Medium": {"view_distance":520, "trees":0.7,  "steam":10, "shadows":true},
+  "High":   {"view_distance":950, "trees":1.0,  "steam":20, "shadows":true}
+ }
+}
