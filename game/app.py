@@ -30,6 +30,8 @@ class Game(Entity):
         from .player.controller import MODES, Player
         from .ui.hud import HUD
         from .ui.screens import Screens
+        from .ui.career import CareerUI
+        from .careers.progress import Profile, load_careers
         from .world.city import City, SUN
         self.modes = MODES
         self.settings, self.saves = Settings(), SaveGame()
@@ -42,11 +44,18 @@ class Game(Entity):
         camera.clip_plane_far = 4000
         camera.fov = 75
         self.player = Player(self.settings, self.city)
+        self.profile = Profile(load_careers())
+        self.apply_character()
+        self.careers = CareerUI(self)
         self.visited = set()
         self.playing = False
         self.hud = HUD(self)
         self.screens = Screens(self)
         self.to_menu()
+
+    def apply_character(self):
+        a = self.profile.active
+        self.player.set_uniform(self.profile.careers[a]["uniform"] if a else (251, 146, 60))
 
     # ---- state changes -------------------------------------------------------
     def to_menu(self):
@@ -74,6 +83,7 @@ class Game(Entity):
         self.resume()
 
     def resume(self):
+        self.careers.close()
         self.screens.close()
         self.screens.back_to = "main"
         self.hud.close_map()
@@ -118,6 +128,10 @@ class Game(Entity):
 
     # ---- engine callbacks ----------------------------------------------------
     def input(self, key):
+        if self.careers.view:
+            if key == "escape":
+                self.careers.escape()
+            return
         if self.screens.key(key):
             return
         c = self.settings.controls
@@ -152,7 +166,10 @@ class Game(Entity):
             self.hud.notify("Missions arrive in Milestone 5")
         elif key == c["interact"]:
             d = self.kiosk()
-            if d:
+            if d and d["id"] == "admin":
+                mouse.locked = False
+                self.careers.open("game")
+            elif d:
                 self.playing = False
                 mouse.locked = False
                 self.screens.back_to = "game"
@@ -162,7 +179,7 @@ class Game(Entity):
         dt = min(time.dt, 1 / 20)
         p = self.player
         p.city_time += dt
-        if self.playing or self.screens.back_to == "main" and not self.hud.map:
+        if self.playing or self.screens.name == "main" or (self.careers.view and self.careers.origin == "main"):
             p.update(dt)
         if self.playing:
             from .world.layout import district_at

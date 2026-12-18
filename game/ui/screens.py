@@ -34,19 +34,18 @@ class Screens:
         items = [("New Game", self.g.new_game)]
         if self.g.saves.load():
             items.append(("Continue", self.g.continue_game))
-        items += [("Career Selection", lambda: self.message("Career Selection",
-                    "The recruitment centre, the 14 careers and their\nqualification exams arrive in Milestone 2.\n\nThey are not implemented in this build.")),
+        items += [("Career Selection", lambda: self.g.careers.open("main")),
                   ("Settings", self.settings), ("Credits", self.credits), ("Exit", self.g.quit)]
         for i, (label, fn) in enumerate(items):
             T.button(r, label, (x, .07 - i * .067), fn)
-        T.text(r, "Milestone 1  |  Foundation & city", (x, -.44), .6, T.MUTED)
+        T.text(r, "Milestone 2  |  Careers & qualifications", (x, -.44), .6, T.MUTED)
 
     def pause(self):
         r = self._new("pause")
         self.back_to = "pause"
-        T.panel(r, (0, 0), (.48, .58))
+        T.panel(r, (0, 0), (.48, .66))
         T.text(r, "PAUSED", (0, .22), 1.6)
-        items = [("Resume", self.g.resume), ("Save game", self.g.save), ("Settings", self.settings),
+        items = [("Resume", self.g.resume), ("Save game", self.g.save), ("Careers", lambda: self.g.careers.open("pause")), ("Settings", self.settings),
                  ("Main menu", self.g.to_menu), ("Save and exit", self.g.quit)]
         for i, (label, fn) in enumerate(items):
             T.button(r, label, (0, .11 - i * .067), fn)

@@ -2,7 +2,7 @@
 import math
 
 from panda3d.core import Vec4
-from ursina import Entity, camera, held_keys, mouse, scene
+from ursina import Entity, camera, destroy, held_keys, mouse, scene
 
 from ..world import layout as L
 from ..world import meshkit as M
@@ -14,15 +14,16 @@ EYE = 1.7
 
 
 class Avatar:
-    def __init__(self):
+    def __init__(self, uniform=(251, 146, 60)):
+        sleeve = tuple(int(v * .88) for v in uniform)
         k = M.MeshKit()
-        k.box(0, .82, 0, .46, .68, .26, (251, 146, 60))
+        k.box(0, .82, 0, .46, .68, .26, uniform)
         k.box(0, 1.5, 0, .26, .28, .26, (205, 160, 130))
         k.box(0, 1.75, 0, .34, .14, .38, (245, 247, 250))
         self.root = k.build(city_shader)
         self.limbs = []
         for x, y, w, h, c, sign in ((-.13, .84, .19, .84, (45, 52, 66), 1), (.13, .84, .19, .84, (45, 52, 66), -1),
-                                    (-.32, 1.46, .15, .66, (225, 125, 45), -1), (.32, 1.46, .15, .66, (225, 125, 45), 1)):
+                                    (-.32, 1.46, .15, .66, sleeve, -1), (.32, 1.46, .15, .66, sleeve, 1)):
             lk = M.MeshKit()
             lk.box(0, -h, 0, w, h, .2, c)
             self.limbs.append((lk.build(city_shader, parent=self.root, position=(x, y, 0)), sign))
@@ -42,6 +43,10 @@ class Player:
         self.mode = 0
         self.t = 0
         self.reset()
+
+    def set_uniform(self, rgb):
+        destroy(self.avatar.root)
+        self.avatar = Avatar(tuple(rgb))
 
     def reset(self, x=None, z=None, yaw=0):
         if x is None or self.city.col.blocked(x, z):

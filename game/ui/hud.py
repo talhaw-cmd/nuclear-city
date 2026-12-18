@@ -30,7 +30,7 @@ class HUD:
         self.g = game
         self.root = Entity(parent=camera.ui)
         a = window.aspect_ratio / 2
-        T.panel(self.root, (-a + .25, .448), (.47, .082))
+        T.panel(self.root, (-a + .34, .448), (.65, .082))
         self.place = T.text(self.root, "", (-a + .033, .466), .8, T.WHITE, origin=(-.5, 0))
         self.sub = T.text(self.root, "", (-a + .033, .43), .65, T.CYAN, origin=(-.5, 0))
         self.help = T.text(self.root, "", (0, -.477), .6, T.MUTED)
@@ -65,12 +65,12 @@ class HUD:
     def update(self, player, mode, kiosk, dt):
         d = L.district_at(player.x, player.z)
         self.place.text = d["name"] if d else "City roads"
-        self.sub.text = f"Trainee (unassigned)   |   {mode}   |   {len(self.g.visited)}/12 visited"
+        self.sub.text = f"{self.g.profile.title()}   |   {self.g.profile.access(d['id']) if d else 'In transit'}   |   {mode}   |   {len(self.g.visited)}/12 visited"
         c = self.g.settings.controls
         self.help.text = (f"{c['forward']}{c['left']}{c['back']}{c['right']}".upper() +
                           f" move   {c['sprint'].upper()} sprint   {c['camera'].upper()} camera   "
                           f"{c['map'].upper()} map   {c['save'].upper()} save   ESC pause")
-        self.prompt.text = f"[{c['interact'].upper()}]  Read district briefing" if kiosk else ""
+        self.prompt.text = (f"[{c['interact'].upper()}]  " + ("Open recruitment terminal" if kiosk["id"] == "admin" else "Read district briefing")) if kiosk else ""
         self.dot.enabled = mode == "First person"
         self.arrow.position = (player.x * self.scale, player.z * self.scale, -.05)
         self.arrow.rotation_z = player.face
