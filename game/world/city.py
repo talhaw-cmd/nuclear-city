@@ -44,6 +44,7 @@ class City:
         self.col = CollisionWorld()
         self.roots = []          # (entity, cx, cz)
         self.kiosks = []         # (x, z, district)
+        self.stations = []       # (x, z, station id)
         self.puffs = []
         self.root = Entity()
         self.shadow_root = Entity(parent=self.root)
@@ -131,6 +132,8 @@ class City:
         wall, acc = d["wall"], d["accent"]
 
         getattr(self, "_style_" + d["style"])(b, cx, cz, wall, acc, rng)
+        if d["id"] == "power":
+            self._plant_hall(b, cx, cz, acc)
         self._lobby(b, d, cx-40, cz-48, wall, acc)
         self._gate(b, cx, cz-half+4, acc)
         self._sign(d['name'], (cx, 5.8, cz-half+3.4))
@@ -210,6 +213,38 @@ class City:
                     for wx in (-.95, .95):
                         for wz in (-1.4, 1.4):
                             b.k.box(px+wx, .1, z+row+wz, .28, .65, .65, (25, 25, 28))
+
+    def _plant_hall(self, b, cx, cz, acc):
+        """Walk-in Plant Education Hall with one pedestal per station."""
+        from ..plant.stations import STATIONS
+        x, z, w, dp, h, t = cx, cz - 25, 44.0, 14.0, 5.0, .4
+        shell = (226, 229, 232)
+        b.k.flat(x-w/2, z-dp/2, x+w/2, z+dp/2, 0.2, (214, 216, 214), M.PAVING)
+        b.box(x, 0, z+dp/2, w, h, t, shell, M.CONCRETE)
+        b.box(x-w/2, 0, z, t, h, dp, shell, M.CONCRETE, shadow=False)
+        b.box(x+w/2, 0, z, t, h, dp, shell, M.CONCRETE, shadow=False)
+        side = (w-5)/2
+        b.box(x-2.5-side/2, 0, z-dp/2, side, h, t, shell, M.CONCRETE, shadow=False)
+        b.box(x+2.5+side/2, 0, z-dp/2, side, h, t, shell, M.CONCRETE, shadow=False)
+        b.box(x, 3.2, z-dp/2, 5, h-3.2, t, acc, shadow=False)
+        b.box(x, h, z, w+1.2, .4, dp+1.2, (80, 86, 94), solid=False, shadow=False)
+        for lx in range(-18, 19, 9):
+            b.k.box(x+lx, h-.12, z, 5, .1, 1.2, (255, 250, 225), M.GLOW)
+        for gx in (-12, 12):
+            b.k.box(x+gx, 1.8, z-dp/2-.22, 14, 1.5, .06, (110, 165, 185), M.GLASS)
+        t1 = Text(parent=self.root, text="PLANT EDUCATION HALL", origin=(0, 0),
+                  position=(x, 4.1, z-dp/2-.35), color=color.Color(.1, .12, .16, 1))
+        t1.scale = min(40, 17.0 / max(t1.width, .01))
+        for i, (sid, st) in enumerate(STATIONS.items()):
+            sx, sz = x + (i - 2.5) * 7.0, z + dp/2 - 1.0
+            b.box(sx, 0, sz, 1.8, 1.0, .8, (36, 41, 50), shadow=False)
+            b.k.box(sx, 1.0, sz, 1.6, .08, .7, acc, M.GLOW)
+            b.box(sx, 1.4, z+dp/2-.3, 4.8, 2.2, .1, (30, 35, 44), solid=False, shadow=False)
+            b.k.box(sx, 3.55, z+dp/2-.34, 4.8, .08, .04, acc, M.GLOW)
+            tx = Text(parent=self.root, text=st.short, origin=(0, 0), position=(sx, 2.6, z+dp/2-.42),
+                      color=color.white)
+            tx.scale = min(40, 4.3 / max(tx.width, .01))
+            self.stations.append((sx, sz, sid))
 
     # ---- one method per architectural identity -------------------------------
     def _style_office(self, b, x, z, wall, acc, rng):

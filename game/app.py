@@ -31,6 +31,7 @@ class Game(Entity):
         from .ui.hud import HUD
         from .ui.screens import Screens
         from .ui.career import CareerUI
+        from .ui.plant import PlantUI
         from .careers.progress import Profile, load_careers
         from .world.city import City, SUN
         self.modes = MODES
@@ -47,6 +48,7 @@ class Game(Entity):
         self.profile = Profile(load_careers())
         self.apply_character()
         self.careers = CareerUI(self)
+        self.plant = PlantUI(self)
         self.visited = set()
         self.playing = False
         self.hud = HUD(self)
@@ -83,6 +85,7 @@ class Game(Entity):
         self.resume()
 
     def resume(self):
+        self.plant.close()
         self.careers.close()
         self.screens.close()
         self.screens.back_to = "main"
@@ -126,8 +129,23 @@ class Game(Entity):
                 return d
         return None
 
+    def station(self):
+        p = self.player
+        if p.mode > 1:
+            return None
+        for x, z, sid in self.city.stations:
+            if math.hypot(x - p.x, z - p.z) < 2.6:
+                return sid
+        return None
+
     # ---- engine callbacks ----------------------------------------------------
     def input(self, key):
+        if self.plant.view:
+            if key == "escape":
+                self.plant.leave()
+            elif key == "r":
+                self.plant.reset()
+            return
         if self.careers.view:
             if key == "escape":
                 self.careers.escape()
@@ -166,7 +184,11 @@ class Game(Entity):
             self.hud.notify("Missions arrive in Milestone 5")
         elif key == c["interact"]:
             d = self.kiosk()
-            if d and d["id"] == "admin":
+            sid = self.station()
+            if sid:
+                mouse.locked = False
+                self.plant.open(sid)
+            elif d and d["id"] == "admin":
                 mouse.locked = False
                 self.careers.open("game")
             elif d:
@@ -186,4 +208,5 @@ class Game(Entity):
             d = district_at(p.x, p.z)
             if d and p.mode < 2:
                 self.visited.add(d["id"])
-            self.hud.update(p, self.modes[p.mode], self.kiosk(), dt)
+            self.hud.update(p, self.modes[p.mode], self.kiosk(), dt, self.station())
+        self.plant.update()

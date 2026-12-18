@@ -1,6 +1,7 @@
 """In-game HUD, minimap and full city map with click-to-travel."""
 from ursina import Entity, Mesh, Vec3, camera, destroy, window
 
+from ..plant.stations import STATIONS
 from ..world import layout as L
 from . import theme as T
 
@@ -62,7 +63,7 @@ class HUD:
             destroy(self.map)
         self.map = None
 
-    def update(self, player, mode, kiosk, dt):
+    def update(self, player, mode, kiosk, dt, station=None):
         d = L.district_at(player.x, player.z)
         self.place.text = d["name"] if d else "City roads"
         self.sub.text = f"{self.g.profile.title()}   |   {self.g.profile.access(d['id']) if d else 'In transit'}   |   {mode}   |   {len(self.g.visited)}/12 visited"
@@ -70,7 +71,10 @@ class HUD:
         self.help.text = (f"{c['forward']}{c['left']}{c['back']}{c['right']}".upper() +
                           f" move   {c['sprint'].upper()} sprint   {c['camera'].upper()} camera   "
                           f"{c['map'].upper()} map   {c['save'].upper()} save   ESC pause")
-        self.prompt.text = (f"[{c['interact'].upper()}]  " + ("Open recruitment terminal" if kiosk["id"] == "admin" else "Read district briefing")) if kiosk else ""
+        if station:
+            self.prompt.text = f"[{c['interact'].upper()}]  Open station: {STATIONS[station].title}"
+        else:
+            self.prompt.text = (f"[{c['interact'].upper()}]  " + ("Open recruitment terminal" if kiosk["id"] == "admin" else "Read district briefing")) if kiosk else ""
         self.dot.enabled = mode == "First person"
         self.arrow.position = (player.x * self.scale, player.z * self.scale, -.05)
         self.arrow.rotation_z = player.face

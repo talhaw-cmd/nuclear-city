@@ -38,7 +38,7 @@ class Screens:
                   ("Settings", self.settings), ("Credits", self.credits), ("Exit", self.g.quit)]
         for i, (label, fn) in enumerate(items):
             T.button(r, label, (x, .07 - i * .067), fn)
-        T.text(r, "Milestone 2  |  Careers & qualifications", (x, -.44), .6, T.MUTED)
+        T.text(r, "Milestone 3  |  Power Generation Complex", (x, -.44), .6, T.MUTED)
 
     def pause(self):
         r = self._new("pause")
